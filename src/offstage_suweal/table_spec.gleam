@@ -1,4 +1,4 @@
-import offstage/dynamic/serialize
+import pont/serialize
 import suweal/table_spec
 
 /// The table specification using backstage's decoder

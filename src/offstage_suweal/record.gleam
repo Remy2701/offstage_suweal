@@ -1,9 +1,9 @@
 import gleam/list
 import gleam/option.{type Option, None}
-import offstage/dynamic/serialize
-import offstage/dynamic/spec
-import offstage/openapi/openapi_type.{type OpenAPIType}
 import offstage_suweal/identifier.{type Identifier}
+import pont/serialize
+import pont/spec
+import pont/value
 import suweal/record
 
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
@@ -37,15 +37,10 @@ pub const typed_decoder = record.typed_decoder
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 
 /// The OpenAPI specification for the `Record` type.
-fn openapi_spec(
-  type_: Option(String),
-  type_spec: fn() -> OpenAPIType,
-) -> OpenAPIType {
-  openapi_type.one_of([
-    identifier.openapi_spec(type_)
-      |> openapi_type.title("Identifier"),
-    type_spec()
-      |> openapi_type.title("Record"),
+fn openapi_spec(type_: Option(String), type_spec: spec.Spec) -> spec.Spec {
+  spec.union([
+    identifier.openapi_spec(type_),
+    type_spec,
   ])
 }
 
@@ -57,11 +52,11 @@ pub fn serializer(
     decoder: record.decoder(serializer.decoder, id),
     encoder: fn(record) {
       case record {
-        record.Id(id) -> spec.string(identifier.to_string(id))
+        record.Id(id) -> value.string(identifier.to_string(id))
         record.Record(_, value) -> serializer.encoder(value)
       }
     },
-    doc: fn() { openapi_spec(None, serializer.doc) },
+    spec: openapi_spec(None, serializer.spec),
   )
 }
 
@@ -80,13 +75,11 @@ pub fn typed_serializer(
             _ -> id
           }
           |> identifier.to_string
-          |> spec.string()
+          |> value.string()
         }
         record.Record(_, value) -> serializer.encoder(value)
       }
     },
-    doc: fn() {
-      openapi_spec(option.from_result(list.first(types)), serializer.doc)
-    },
+    spec: openapi_spec(option.from_result(list.first(types)), serializer.spec),
   )
 }

@@ -1,8 +1,8 @@
 import gleam/list
 import gleam/option.{type Option, None, Some}
-import offstage/dynamic/serialize
-import offstage/dynamic/spec
-import offstage/openapi/openapi_type.{type OpenAPIType}
+import pont/serialize
+import pont/spec
+import pont/value
 import suweal/identifier
 
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
@@ -45,24 +45,26 @@ pub const generate = identifier.generate
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 
 /// The OpenAPI specification for the `Identifier` type.
-pub fn openapi_spec(type_: Option(String)) -> OpenAPIType {
-  openapi_type.string()
-  |> openapi_type.format("identifier")
-  |> openapi_type.pattern("^(?:[A-Za-z0-9_]{1,20}:)?[A-Za-z0-9]{1,20}$")
-  |> openapi_type.example(
-    type_
-    |> option.or(Some("example"))
-    |> identifier.generate
-    |> identifier.to_string
-    |> spec.string,
+pub fn openapi_spec(type_: Option(String)) -> spec.Spec {
+  spec.String(
+    format: Some(spec.CustomFormat("identifier")),
+    default: None,
+    example: type_
+      |> option.or(Some("example"))
+      |> identifier.generate
+      |> identifier.to_string
+      |> value.string
+      |> list.wrap,
+    enum_variants: [],
+    pattern: Some("^(?:[A-Za-z0-9_]{1,20}:)?[A-Za-z0-9]{1,20}$"),
   )
 }
 
 pub fn serializer() -> serialize.Serializer(Identifier(a)) {
   serialize.Serializer(
     decoder: identifier.decoder(),
-    encoder: fn(id) { spec.string(identifier.to_string(id)) },
-    doc: fn() { openapi_spec(None) },
+    encoder: fn(id) { value.string(identifier.to_string(id)) },
+    spec: openapi_spec(None),
   )
 }
 
@@ -77,8 +79,8 @@ pub fn typed_serializer(
         _ -> id
       }
       |> identifier.to_string()
-      |> spec.string()
+      |> value.string()
     },
-    doc: fn() { list.first(types) |> option.from_result |> openapi_spec() },
+    spec: list.first(types) |> option.from_result |> openapi_spec(),
   )
 }

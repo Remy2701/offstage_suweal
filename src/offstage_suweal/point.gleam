@@ -1,6 +1,6 @@
-import offstage/dynamic/serialize
-import offstage/dynamic/spec
-import offstage/openapi/openapi_type.{type OpenAPIType}
+import pont/serialize
+import pont/spec
+import pont/value
 import suweal/point
 
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
@@ -28,18 +28,18 @@ pub const to_surql = point.to_surql
 // ––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––––– //
 
 /// The OpenAPI specifications for the `Point` type.
-fn openapi_spec() -> OpenAPIType {
-  openapi_type.object([
-    openapi_type.ObjectProperty(
+fn openapi_spec() -> spec.Spec {
+  spec.object([
+    spec.ObjectField(
       name: "type",
-      type_: openapi_type.string_enum(["Point"]),
+      spec: spec.string_enum(["Point"]),
       required: True,
     ),
-    openapi_type.ObjectProperty(
+    spec.ObjectField(
       name: "coordinates",
-      type_: openapi_type.array(
-        openapi_type.number() |> openapi_type.format("double"),
-      ),
+      spec: spec.float()
+        |> spec.with_format(spec.F64Format)
+        |> spec.array(),
       required: True,
     ),
   ])
@@ -50,17 +50,17 @@ pub fn serializer() -> serialize.Serializer(Point) {
   serialize.Serializer(
     decoder: point.decoder(),
     encoder: fn(point: Point) {
-      spec.object([
-        #("type", spec.string("Point")),
+      value.object([
+        #("type", value.string("Point")),
         #(
           "coordinates",
-          spec.array([
-            spec.float(point.latitude),
-            spec.float(point.longitude),
+          value.list([
+            value.float(point.latitude),
+            value.float(point.longitude),
           ]),
         ),
       ])
     },
-    doc: openapi_spec,
+    spec: openapi_spec(),
   )
 }
