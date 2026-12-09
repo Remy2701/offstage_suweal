@@ -1,6 +1,7 @@
 # Changelog
 
 ## Version 0.10.0
+Released on December 9th, 2026
 
 ### New features
 - Added support for duration serialization and deserialization
