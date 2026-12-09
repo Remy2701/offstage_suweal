@@ -9,7 +9,8 @@ repository = { type = "github", user = "Remy2701", repo = "offstage_suweal" }
 gleam_stdlib = ">= 1.0.0 and < 2.0.0"
 gjwt = ">= 2.0.1 and < 3.0.0"
 offstage = ">= 0.10.0 and < 1.0.0"
-suweal = ">= 0.3.1 and < 1.0.0"
+# suweal = ">= 0.3.1 and < 1.0.0"
+suweal = { path = "../suweal" }
 pont = ">= 1.2.0 and < 2.0.0"
 
 [dev_dependencies]
